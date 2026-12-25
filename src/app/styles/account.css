@@ -1,0 +1,22 @@
+/* ---------- Account: credit across the page, then people and rules ---------- */
+
+.credit { padding: 22px 24px 24px; color: var(--ink-2); }
+.credit .total { color: var(--ink); }
+.credit .share-bar { height: 14px; margin: 16px 0; border-radius: 7px; }
+.credit .share-bar i { border-radius: 7px; }
+
+.account-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+.account-grid .rows { margin-top: 8px; }
+.account-grid .rows li { padding: 20px 0; }
+.people .initials + span { flex: 1; min-width: 0; }
+
+@media (max-width: 1180px) {
+  .account-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 860px) {
+  .credit { padding: 16px; }
+  .people li { flex-wrap: wrap; }
+  .people .initials + span { flex-basis: calc(100% - 60px); }
+  .people li > :last-child { padding-left: 54px; }
+}

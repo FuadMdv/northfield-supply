@@ -1,0 +1,98 @@
+/* Pieces used on every screen: page head, cards, buttons, tables, share bars and the side panel. */
+
+/* On a desktop the page fills the window, and its main block takes the height that is left. */
+.full-page { display: flex; flex-direction: column; min-height: calc(100dvh - 61px); }
+
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
+.page-head h1 { font-size: 32px; line-height: 1.15; font-weight: 550; letter-spacing: -0.035em; }
+.page-head p { margin-top: 4px; color: var(--ink-2); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Cards ---------- */
+
+.card { padding: 18px 20px 20px; border-radius: 20px; background: var(--paper); box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgb(20 20 30 / 0.04); }
+.card-head { display: flex; align-items: center; gap: 9px; color: var(--ink-2); }
+.card-head h2 { font-size: 16px; font-weight: 500; color: var(--ink); }
+
+.card-head > :last-child:not(h2) { margin-left: auto; }
+/* A large number with a few words after it. */
+.lead { margin-top: 2px; color: var(--ink-2); }
+.lead strong { margin-right: 10px; font-size: 32px; line-height: 1.3; font-weight: 550; letter-spacing: -0.035em; color: var(--ink); }
+small.bad { color: var(--bad); }
+small.act { color: var(--act); }
+
+/* One row of a short list: a name, a gray line under it, a figure at the end. */
+.rows li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); line-height: 1.35; }
+.rows li:first-child { border-top: 0; }
+.rows b { font-weight: 500; }
+.rows li > :last-child { flex: none; text-align: right; }
+
+/* Name on the left, value on the right. */
+.facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--line); }
+.facts dt { color: var(--ink-2); }
+.facts dd { font-weight: 500; text-align: right; }
+
+.share-bar { height: 8px; margin: 12px 0 4px; border-radius: 4px; background: #e9e9ed; }
+.share-bar i { display: block; height: 100%; border-radius: 4px; }
+.share-due i { background: var(--accent); }
+.share-lost i { background: #ec3643; }
+.share-earned i { background: #12a05e; }
+
+/* ---------- Buttons ---------- */
+
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 42px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--paper); box-shadow: 0 0 0 1px var(--line-strong), 0 1px 2px rgb(20 20 30 / 0.05); font-weight: 500; white-space: nowrap; }
+.button:hover { background: var(--frame); }
+.button-main { height: 46px; background: var(--accent); box-shadow: none; color: #fff; }
+.button-main:hover { background: #0058e6; }
+.button:disabled { background: var(--frame); box-shadow: none; color: var(--ink-3); cursor: not-allowed; }
+.button-small { height: 36px; padding: 0 13px; border-radius: 10px; }
+.link { padding: 0; border: 0; background: none; color: var(--accent); font-weight: 500; }
+.link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.stepper { display: inline-flex; align-items: center; height: 36px; border-radius: 10px; background: var(--paper); box-shadow: 0 0 0 1px var(--line-strong); }
+.stepper span { min-width: 26px; font-weight: 500; text-align: center; }
+.stepper button { display: grid; place-items: center; width: 34px; height: 36px; padding: 0; border: 0; background: none; color: var(--ink-2); }
+.stepper button:hover { color: var(--accent); }
+.stepper .icon { width: 16px; height: 16px; }
+
+/* ---------- Tables: they run to the edges of their card ---------- */
+
+.table { width: calc(100% + 40px); margin: 10px -20px -8px; border-collapse: collapse; text-align: left; line-height: 1.35; }
+.table th { padding: 8px 12px; font-size: 14px; font-weight: 450; color: var(--ink-3); white-space: nowrap; }
+.table td { height: 52px; padding: 6px 12px; border-top: 1px solid var(--line); }
+.table :is(th, td):first-child { padding-left: 20px; }
+.table :is(th, td):last-child { padding-right: 20px; }
+.table td b { font-weight: 500; }
+.table .num { text-align: right; white-space: nowrap; }
+.table tr[data-open] { cursor: pointer; }
+.table tr[data-open]:hover, .table tr[aria-selected="true"] { background: var(--frame); }
+.row-button { padding: 0; border: 0; background: none; font-weight: 500; line-height: 1.3; text-align: left; }
+
+/* ---------- Side panel ---------- */
+
+.drawer { width: min(480px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; background: var(--paper); color: var(--ink); box-shadow: -16px 0 40px rgb(20 20 30 / 0.1); }
+.drawer::backdrop { background: rgb(20 20 30 / 0.2); }
+.drawer-inner { display: flex; flex-direction: column; height: 100%; }
+.drawer header { display: flex; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--line); }
+.drawer header h2 { font-size: 20px; line-height: 1.25; letter-spacing: -0.015em; }
+.drawer header p { margin-top: 4px; color: var(--ink-2); }
+.drawer-body { flex: 1; padding: 20px 24px; overflow-y: auto; }
+.drawer footer { display: flex; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--line); }
+.drawer footer .button { flex: 1; height: 46px; }
+
+/* Under an AI answer: open questions, then how long it took and what it cost. */
+.asks { margin: 16px 0; }
+.asks li { margin-top: 4px; color: var(--act); }
+.ai-cost { margin-top: 16px; font-size: 14px; color: var(--ink-3); }
+.error { margin-top: 12px; color: var(--bad); }
+
+@media (max-width: 860px) {
+  .full-page { min-height: 0; }
+  .page-head { flex-direction: column; align-items: stretch; gap: 16px; }
+  .page-head h1 { font-size: 30px; }
+  .page-head .actions .button { flex: 1; }
+  .card { padding: 16px; }
+  .table { width: calc(100% + 32px); margin-inline: -16px; }
+  .table :is(th, td):first-child { padding-left: 16px; }
+  .table :is(th, td):last-child { padding-right: 16px; }
+}

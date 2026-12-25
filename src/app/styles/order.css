@@ -1,0 +1,68 @@
+/* ---------- Friday's order ---------- */
+
+.order-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.order-grid .card + .card { margin-top: 16px; }
+.order-table td { height: 58px; }
+.order-table s { color: var(--ink-3); }
+
+.decision > p, .decision-offer p { color: var(--ink-2); }
+.decision-offer { display: flex; justify-content: space-between; gap: 32px; margin: 12px 0 16px; }
+.decision-offer h3 { margin-bottom: 4px; font-size: 22px; line-height: 1.25; letter-spacing: -0.02em; }
+.decision-offer > p { flex: none; text-align: right; }
+.decision-offer strong { font-size: 30px; line-height: 1.1; font-weight: 550; letter-spacing: -0.035em; color: var(--ink); }
+.decision footer { display: flex; align-items: center; gap: 8px; }
+.decision footer .button { height: 42px; }
+.decision footer > span { display: flex; align-items: center; gap: 10px; margin-left: auto; color: var(--ink-2); }
+
+.summary { position: sticky; top: 22px; }
+.summary h2 { font-size: 16px; font-weight: 500; }
+.total { display: block; margin: 2px 0 6px; font-size: 40px; line-height: 1.2; font-weight: 550; letter-spacing: -0.04em; }
+.summary .share-bar + p { margin-top: 6px; }
+.summary-note { margin-top: 14px; padding: 12px 0; border-top: 1px solid var(--line); color: var(--ink-2); }
+.summary .button { width: 100%; }
+
+/* Replacements for a discontinued item, in the side panel */
+.offers li + li { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); }
+.offers h3 { font-size: 18px; letter-spacing: -0.015em; }
+.offers p { margin: 3px 0 12px; color: var(--ink-2); }
+.offers .button { width: 100%; margin-top: 10px; }
+
+.changes li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.drawer-body > .quiet { margin-top: 14px; }
+
+/* ---------- Orders already sent ---------- */
+
+
+.deliveries { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; }
+.slip td { height: 64px; }
+.deliveries > :first-child { align-self: start; }
+.order-list { margin: 8px -10px 0; }
+.order-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 10px; border: 0; border-radius: 12px; background: none; line-height: 1.35; text-align: left; }
+.order-list button:hover { background: var(--frame); }
+.order-list [aria-pressed="true"] { background: var(--frame); box-shadow: inset 0 0 0 1px var(--line); }
+.order-list b { font-weight: 500; }
+.slip .actions { margin: 14px 0 4px; }
+.slip .actions .button { height: 42px; }
+
+@media (max-width: 1180px) {
+  .order-grid, .deliveries { grid-template-columns: minmax(0, 1fr); }
+  .summary { position: static; }
+}
+
+@media (max-width: 860px) {
+  .decision-offer { flex-direction: column; gap: 10px; }
+  .decision-offer > p { display: flex; align-items: baseline; gap: 12px; text-align: left; }
+  .decision footer { flex-wrap: wrap; }
+  .decision footer .button { flex: 1; }
+  .decision footer > span { width: 100%; justify-content: space-between; margin: 6px 0 0; }
+
+  /* Name and total on the first line, cases on the second. The case price is in the catalog. */
+  .order-table thead { display: none; }
+  .order-table, .order-table tbody { display: block; }
+  .order-table tr { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 14px; padding: 14px 16px; border-top: 1px solid var(--line); }
+  .order-table tr > td:nth-child(n) { height: auto; padding: 0; border: 0; }
+  .order-table tr > td:nth-child(4) { grid-area: 1 / 2; align-self: start; }
+  .order-table tr > td:nth-child(3) { display: none; }
+
+  .sent-lines :is(th, td):nth-child(3) { display: none; }
+}

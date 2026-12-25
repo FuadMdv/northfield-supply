@@ -1,0 +1,37 @@
+/* ---------- Catalog: one large search, then categories beside the list ---------- */
+
+.catalog-search { display: flex; align-items: center; gap: 12px; height: 62px; padding: 0 8px 0 20px; border-radius: 18px; background: var(--paper); box-shadow: 0 0 0 1px var(--line-strong), 0 2px 8px rgb(20 20 30 / 0.05); color: var(--ink-3); }
+.catalog-search:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+.catalog-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font-size: 18px; }
+.catalog-search .button { padding: 0 22px; }
+.catalog-search + .card { margin-top: 16px; }
+
+.examples { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 18px 20px; color: var(--ink-2); }
+.results-head { flex-wrap: wrap; }
+
+.catalog-grid { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: start; }
+.catalog-grid .card { padding-top: 0; }
+.categories { position: sticky; top: 16px; display: grid; gap: 2px; }
+.categories button { display: flex; justify-content: space-between; height: 42px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: var(--ink-2); align-items: center; white-space: nowrap; }
+.categories button:hover { background: var(--frame); }
+.categories span { color: var(--ink-3); }
+.categories [aria-pressed="true"] { background: var(--frame); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-weight: 550; }
+.catalog-table td { height: 62px; }
+
+@media (max-width: 860px) {
+  .catalog-search { height: 56px; padding-left: 14px; }
+  .catalog-search input { font-size: 16px; }
+  .catalog-search .button { height: 42px; padding: 0 14px; }
+  .examples { margin-left: 0; }
+  .catalog-grid { grid-template-columns: minmax(0, 1fr); }
+  .categories { position: static; display: flex; margin-inline: -16px; padding: 1px 16px; overflow-x: auto; }
+  .categories button { gap: 8px; }
+
+  /* Name on its own line, then stock, price and the button. */
+  .catalog-table thead { display: none; }
+  .catalog-table, .catalog-table tbody { display: block; }
+  .catalog-table tr { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px 16px; padding: 14px 16px; border-top: 1px solid var(--line); }
+  .catalog-table tr:first-child { border-top: 0; }
+  .catalog-table tr > td:nth-child(n) { height: auto; padding: 0; border: 0; }
+  .catalog-table tr > td:first-child { grid-column: 1 / -1; }
+}

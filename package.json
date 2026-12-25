@@ -1,0 +1,35 @@
+{
+  "name": "northfield-supply",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "eval": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./evals/register.mjs evals/run.ts",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./evals/register.mjs --test tests/*.test.ts",
+    "seed-sql": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./evals/register.mjs scripts/seed-sql.ts",
+    "index-catalog": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./evals/register.mjs scripts/index-catalog.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "lucide-react": "^1.96.0",
+    "next": "16.5.3",
+    "postgres": "^3.4.11",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-pgvector": "^0.1.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "babel-plugin-react-compiler": "1.0.0",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "typescript": "^5"
+  }
+}

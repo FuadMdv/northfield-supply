@@ -1,0 +1,58 @@
+/* ---------- Customers ---------- */
+
+.rows-title { margin: 28px 0 4px; font-size: 16px; font-weight: 500; }
+
+.accounts th:nth-child(4) { width: 34%; }
+.accounts td { height: 76px; white-space: nowrap; }
+.usual { display: flex; align-items: center; gap: 16px; }
+.usual b { width: 64px; font-weight: 450; }
+.usual span { flex: 1; max-width: 260px; }
+.usual i { display: block; height: 10px; border-radius: 5px; background: var(--accent); }
+
+/* ---------- One customer ---------- */
+
+.back { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 8px; color: var(--ink-2); }
+
+.account-card { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 32px; padding: 22px 24px; }
+.account-card dl { display: grid; align-content: space-between; gap: 18px; }
+.account-card dt { color: var(--ink-2); }
+.account-card dt + dd { font-size: 30px; line-height: 1.25; font-weight: 550; letter-spacing: -0.035em; }
+
+.account-card dd + dd:not(.bad) { color: var(--ink-2); }
+
+.order-columns { display: flex; gap: 10px; height: 290px; padding-top: 40px; }
+.order-columns > * { display: flex; flex: 1; flex-direction: column; align-items: center; min-width: 0; padding: 0; border: 0; background: none; }
+.order-columns span { position: relative; flex: 1; width: 100%; max-width: 46px; }
+.order-columns i { position: absolute; inset: auto 0 0; border-radius: 10px; background: #e2e2e7; font-style: normal; }
+.order-columns em { font-style: normal; }
+.order-columns button:not([aria-pressed="true"]):hover i { background: #d5d5db; }
+.order-columns [aria-pressed="true"] i { background: var(--accent); }
+.order-columns .expected { background: var(--accent-pale); }
+.order-columns .missed { background: #fbdcde; }
+.order-columns small { height: 28px; padding-top: 7px; font-size: 15px; white-space: nowrap; }
+.order-columns [aria-pressed="true"] small { color: var(--ink); font-weight: 550; }
+
+.detail { margin-top: 16px; }
+.cause { margin-top: 8px; color: var(--ink-2); }
+
+@media (max-width: 1180px) {
+  /* Narrow columns leave no room for "Next" beside the last order, or for a month beside today. */
+  .order-columns > div small { visibility: hidden; }
+}
+
+@media (max-width: 860px) {
+  /* A row becomes the name with its due date, then the usual order under them. */
+  .accounts thead { display: none; }
+  .accounts, .accounts tbody { display: block; }
+  .accounts tr { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; padding: 14px 16px; border-top: 1px solid var(--line); }
+  .accounts tr > td:nth-child(n) { height: auto; padding: 0; border: 0; }
+  .accounts td:nth-child(4) { grid-row: 2; grid-column: 1 / -1; }
+  .accounts tr > td:is(:nth-child(2), :nth-child(5)) { display: none; }
+
+  .account-card { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; }
+  .account-card dl { grid-template-columns: 1fr 1fr; }
+  .order-columns { gap: 4px; height: 230px; }
+  .order-columns i { border-radius: 6px; }
+  /* The first label stays inside the card. */
+  .order-columns > :first-child small { align-self: flex-start; }
+}
