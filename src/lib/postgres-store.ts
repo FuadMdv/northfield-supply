@@ -12,7 +12,9 @@ export type Db = { query: Query; transaction<T>(work: (query: Query) => Promise<
 
 /** A connection for the server. Supabase's pooler needs prepared statements off. */
 export function connect(url: string): Db {
-  const sql = postgres(url, { prepare: false, max: 5 });
+  // Outside this computer the connection is always encrypted.
+  const isLocal = ["localhost", "127.0.0.1"].includes(new URL(url).hostname);
+  const sql = postgres(url, { prepare: false, max: 5, ssl: isLocal ? false : "require" });
   const run = (client: postgres.Sql | postgres.TransactionSql): Query => (text, params = []) =>
     client.unsafe(text, params as postgres.ParameterOrJSON<never>[]) as unknown as Promise<Record<string, unknown>[]>;
   return {
