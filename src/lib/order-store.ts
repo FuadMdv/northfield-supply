@@ -1,6 +1,7 @@
 import { MARGIN_FLOOR } from "./accounts";
 import { DECISIONS, ORDERS } from "./seed";
 import type { Decision, Order, OrderStatus } from "./types";
+import { findWork, type WorkEntry } from "./work";
 
 // Where orders and replacement answers are kept. The routes only talk to this interface:
 // the demo keeps everything in server memory, and with DATABASE_URL set the same calls go to
@@ -29,7 +30,11 @@ export interface OrderStore {
   setMarginFloor(floor: number, setBy: string): Promise<MarginFloor>;
   /** Counts one call to Claude. False once the day has used up its limit. */
   takeAiCall(day: string, limit: number): Promise<boolean>;
-  /** Puts the demo back to its first orders, answers and margin floor. */
+  /** Everything the warehouse, purchasing and payments did, in order. */
+  workLog(): Promise<WorkEntry[]>;
+  /** Adds one step. False when somebody already did it. */
+  addWork(entry: WorkEntry): Promise<boolean>;
+  /** Puts the demo back to its first orders, answers and margin floor, with an empty work log. */
   reset(): Promise<void>;
 }
 
@@ -44,6 +49,7 @@ export function memoryStore(): OrderStore {
   let decisions = structuredClone(DECISIONS);
   let nextNumber = FIRST_NEW_NUMBER;
   const aiCalls = new Map<string, number>();
+  let work: WorkEntry[] = [];
   let marginFloor: MarginFloor = { floor: MARGIN_FLOOR };
 
   return {
@@ -81,7 +87,16 @@ export function memoryStore(): OrderStore {
       aiCalls.set(day, calls + 1);
       return true;
     },
+    async workLog() {
+      return work;
+    },
+    async addWork(entry) {
+      if (findWork(work, entry.kind, entry.subject)) return false;
+      work.push(entry);
+      return true;
+    },
     async reset() {
+      work = [];
       orders = structuredClone(ORDERS);
       decisions = structuredClone(DECISIONS);
       nextNumber = FIRST_NEW_NUMBER;

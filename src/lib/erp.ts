@@ -1,6 +1,7 @@
 // Prices and stock come from Northfield's ERP. The app talks to it only through this interface,
 // so the demo data below can be swapped for a real connector without touching the screens.
 
+/** Cases free to sell: what is promised to orders on Friday's truck is already taken off. */
 export type Stock = { onHand: number; restockOn?: string };
 
 export interface Erp {
@@ -32,7 +33,7 @@ const CONTRACT_PRICE: Record<string, Record<string, number>> = {
   alder: { "CL-BLE": 32, "PT-ROLL": 41, "TL-4045": 36 },
 };
 
-// Cases on hand today. Anything not listed has plenty.
+// Free cases today.
 const STOCK: Record<string, Stock> = {
   "PC-2OZ": { onHand: 0 },
   "PC-2OZ-BLK": { onHand: 0, restockOn: "2027-01-08" },
@@ -40,6 +41,11 @@ const STOCK: Record<string, Stock> = {
   "SW-FC": { onHand: 7, restockOn: "2027-01-06" },
   "GL-NIT-L": { onHand: 3, restockOn: "2026-12-29" },
   "FS-FOIL18": { onHand: 0, restockOn: "2026-12-30" },
+  "PC-2OZ-S2": { onHand: 26 }, "PC-325": { onHand: 60 }, "LID-200": { onHand: 85 },
+  "FS-DELI16": { onHand: 20 }, "FS-DELI32": { onHand: 14 }, "FS-WRAP18": { onHand: 24 },
+  "GL-NIT-M": { onHand: 32 }, "GL-VIN-M": { onHand: 24 }, "GL-LAT-M": { onHand: 40 },
+  "CL-BLE": { onHand: 12 }, "CL-SS": { onHand: 22 }, "CL-DISH": { onHand: 21 }, "CL-QUAT": { onHand: 11 }, "SP-GRN": { onHand: 26 },
+  "PT-ROLL": { onHand: 41 }, "PT-ROLL-W": { onHand: 36 }, "NP-DIN": { onHand: 13 }, "TL-4045": { onHand: 28 },
 };
 
 export const demoErp: Erp = {
@@ -54,6 +60,6 @@ export const demoErp: Erp = {
     return price;
   },
   stock(sku) {
-    return STOCK[sku] ?? { onHand: 200 };
+    return STOCK[sku] ?? { onHand: 0 };
   },
 };

@@ -7,10 +7,10 @@ insert into people (id, name, title, role) values
   ('helen', 'Helen Brandt', 'Owner, Northfield Supply', 'owner');
 
 insert into customers (id, name, address, credit_limit, open_invoices, rep_id, blocked_facts) values
-  ('bellwood', 'Bellwood Bistro', 'Chase Street, Riverside District', 8000, 2960, 'priya', array['latex']::text[]),
-  ('harbor', 'Harbor Lane Café', 'Harbor Lane, Old Port', 5000, 1210, 'priya', array[]::text[]),
-  ('fenwick', 'Fenwick Grill', 'Fenwick Avenue, Northgate', 6000, 0, 'priya', array['compostable']::text[]),
-  ('millstreet', 'Mill Street Bakery', 'Mill Street, Riverside District', 4000, 640, 'priya', array[]::text[]),
+  ('bellwood', 'Bellwood Bistro', 'Chase Street, Riverside District', 8000, 2906, 'priya', array['latex']::text[]),
+  ('harbor', 'Harbor Lane Café', 'Harbor Lane, Old Port', 5000, 725, 'priya', array[]::text[]),
+  ('fenwick', 'Fenwick Grill', 'Fenwick Avenue, Northgate', 6000, 4580, 'priya', array['compostable']::text[]),
+  ('millstreet', 'Mill Street Bakery', 'Mill Street, Riverside District', 4000, 910, 'priya', array[]::text[]),
   ('quarry', 'Quarry Road Canteen', 'Quarry Road, Northgate', 3000, 565, 'priya', array[]::text[]),
   ('alder', 'Alder Street Diner', 'Alder Street, Old Port', 5000, 0, 'priya', array[]::text[]);
 

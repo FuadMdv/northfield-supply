@@ -10,10 +10,10 @@ export const USERS: User[] = [
 ];
 
 export const CUSTOMERS: Customer[] = [
-  { id: "bellwood", name: "Bellwood Bistro", address: "Chase Street, Riverside District", creditLimit: 8000, openInvoices: 2960, blocked: ["latex"], repId: "priya" },
-  { id: "harbor", name: "Harbor Lane Café", address: "Harbor Lane, Old Port", creditLimit: 5000, openInvoices: 1210, blocked: [], repId: "priya" },
-  { id: "fenwick", name: "Fenwick Grill", address: "Fenwick Avenue, Northgate", creditLimit: 6000, openInvoices: 0, blocked: ["compostable"], repId: "priya" },
-  { id: "millstreet", name: "Mill Street Bakery", address: "Mill Street, Riverside District", creditLimit: 4000, openInvoices: 640, blocked: [], repId: "priya" },
+  { id: "bellwood", name: "Bellwood Bistro", address: "Chase Street, Riverside District", creditLimit: 8000, openInvoices: 2906, blocked: ["latex"], repId: "priya" },
+  { id: "harbor", name: "Harbor Lane Café", address: "Harbor Lane, Old Port", creditLimit: 5000, openInvoices: 725, blocked: [], repId: "priya" },
+  { id: "fenwick", name: "Fenwick Grill", address: "Fenwick Avenue, Northgate", creditLimit: 6000, openInvoices: 4580, blocked: ["compostable"], repId: "priya" },
+  { id: "millstreet", name: "Mill Street Bakery", address: "Mill Street, Riverside District", creditLimit: 4000, openInvoices: 910, blocked: [], repId: "priya" },
   { id: "quarry", name: "Quarry Road Canteen", address: "Quarry Road, Northgate", creditLimit: 3000, openInvoices: 565, blocked: [], repId: "priya" },
   { id: "alder", name: "Alder Street Diner", address: "Alder Street, Old Port", creditLimit: 5000, openInvoices: 0, blocked: [], repId: "priya" },
 ];

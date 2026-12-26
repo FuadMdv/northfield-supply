@@ -33,7 +33,7 @@ test("every demo person is covered by these tests", () => {
 
 test("a restaurant gets no margins and no customer health", async () => {
   for (const userId of ["maya", "daniel"]) {
-    for (const route of ["margins", "lapsed", "backoffice"]) assert.equal((await call(route, userId)).status, 403, `${userId} ${route}`);
+    for (const route of ["margins", "lapsed", "backoffice", "warehouse", "purchasing", "payments"]) assert.equal((await call(route, userId)).status, 403, `${userId} ${route}`);
   }
 });
 
@@ -88,7 +88,7 @@ test("cost data never reaches the browser bundle", () => {
   };
   visit("app/page.tsx");
   assert.ok(seen.has("components/customers/CustomerView.tsx"));
-  for (const file of ["costs", "sales", "invoices"]) assert.ok(!seen.has(`lib/${file}.ts`), `${file}.ts is in the browser bundle`);
+  for (const file of ["costs", "sales", "invoices", "purchasing", "receivables", "warehouse"]) assert.ok(!seen.has(`lib/${file}.ts`), `${file}.ts is in the browser bundle`);
 });
 
 function readable(href: string) {
@@ -107,6 +107,52 @@ test("replacements for another customer are only for the staff who manage them",
   session.signedInAs = "priya";
   const { offers } = await (await ask("alder")).json();
   assert.equal(offers[0].product.sku, "PC-2OZ-S2");
+});
+
+type Truck = { id: string; customerId: string; status: string; overLimitBy?: number; lines: { sku: string; available: number }[] };
+const truck = async (id: string): Promise<Truck> => (await call("warehouse", "helen")).body.orders.find((o: Truck) => o.id === id);
+const everything = (o: Truck) => Object.fromEntries(o.lines.map((l) => [l.sku, l.available]));
+const owes = async (customerId: string) =>
+  (await call("payments", "helen")).body.invoices.filter((i: { customerId: string }) => i.customerId === customerId).reduce((sum: number, i: { amount: number }) => sum + i.amount, 0);
+
+test("an order goes from the shelf to an invoice, one step after the other", async () => {
+  const id = "INV-harbor-2026-12-16";
+  const before = await owes("harbor");
+  assert.equal((await call("warehouse", "priya", { step: "deliver", orderId: id })).status, 409, "not packed yet");
+  assert.equal((await call("warehouse", "priya", { step: "pack", orderId: id, cases: { "PT-ROLL": 99 } })).status, 409, "more than the shelf has");
+  assert.equal((await call("warehouse", "priya", { step: "pack", orderId: id, cases: { "CL-SS": 1 } })).status, 409, "not in the order");
+  assert.equal((await call("warehouse", "maya", { step: "deliver", orderId: id })).status, 403);
+
+  // One case of towels stays behind, so the invoice is a case smaller than the order.
+  const cases = everything(await truck(id));
+  assert.equal((await call("warehouse", "priya", { step: "pack", orderId: id, cases: { ...cases, "PT-ROLL": cases["PT-ROLL"] - 1 } })).status, 200);
+  assert.equal((await call("warehouse", "helen", { step: "pack", orderId: id, cases })).status, 409, "packed twice");
+  assert.equal(await owes("harbor"), before, "no invoice before the delivery");
+  assert.equal((await call("warehouse", "priya", { step: "deliver", orderId: id })).status, 200);
+  assert.equal(await owes("harbor"), before + 690 - 42);
+});
+
+test("an order over the credit limit waits for a payment or for the owner", async () => {
+  const id = "INV-fenwick-2026-12-14";
+  const order = await truck(id);
+  assert.deepEqual([order.status, order.overLimitBy], ["held", 190]);
+  assert.equal((await call("warehouse", "helen", { step: "pack", orderId: id, cases: everything(order) })).status, 409);
+  assert.equal((await call("warehouse", "priya", { step: "release", orderId: id })).status, 403);
+
+  assert.equal((await call("payments", "priya", { invoiceId: "INV-fenwick-2026-11-23" })).status, 200);
+  assert.equal((await call("payments", "priya", { invoiceId: "INV-fenwick-2026-11-23" })).status, 409, "paid twice");
+  assert.equal((await truck(id)).status, "to pack", "the payment lifts the hold");
+});
+
+test("the owner approves one order a day to a supplier, above its minimum", async () => {
+  const plan = (await call("purchasing", "helen")).body;
+  const cases = Object.fromEntries(plan.items.filter((i: { supplierId: string; suggested: number }) => i.supplierId === "cressfield" && i.suggested).map((i: { sku: string; suggested: number }) => [i.sku, i.suggested]));
+  assert.equal((await call("purchasing", "priya", { supplierId: "cressfield", cases })).status, 403);
+  assert.equal((await call("purchasing", "helen", { supplierId: "cressfield", cases: { "PT-ROLL": 5 } })).status, 409, "under the minimum");
+  assert.equal((await call("purchasing", "helen", { supplierId: "cressfield", cases: { "GL-NIT-M": 100 } })).status, 409, "they sell no gloves");
+  const after = (await call("purchasing", "helen", { supplierId: "cressfield", cases })).body;
+  assert.deepEqual(after.items.find((i: { sku: string }) => i.sku === "PT-ROLL").onTheWay, { cases: cases["PT-ROLL"], on: "2026-12-27" });
+  assert.equal((await call("purchasing", "helen", { supplierId: "cressfield", cases })).status, 409, "ordered twice");
 });
 
 test("only the nightly job with the secret resets the demo", async () => {

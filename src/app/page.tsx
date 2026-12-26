@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CalendarCheck, House, LayoutGrid, Package, Settings, Truck, Users, type LucideIcon } from "lucide-react";
+import { CalendarCheck, House, LayoutGrid, Package, Receipt, Settings, ShoppingCart, Truck, Users, Warehouse, type LucideIcon } from "lucide-react";
 import { isStaff } from "@/lib/access";
 import type { Choices, DraftLine } from "@/lib/reorder";
 import type { Order } from "@/lib/types";
@@ -16,6 +16,9 @@ import { OrdersView } from "@/components/OrdersView";
 import { AccountView } from "@/components/AccountView";
 import { CustomersView } from "@/components/customers/CustomersView";
 import { CustomerView } from "@/components/customers/CustomerView";
+import { WarehouseView } from "@/components/operations/WarehouseView";
+import { PurchasingView } from "@/components/operations/PurchasingView";
+import { PaymentsView } from "@/components/operations/PaymentsView";
 
 type NavGroup = { group: string; items: { id: View; label: string; icon: LucideIcon }[] };
 
@@ -27,11 +30,19 @@ const ORDERING: NavGroup["items"] = [
 ];
 const SETTINGS: NavGroup = { group: "Settings", items: [{ id: "account", label: "Account", icon: Settings }] };
 
-/** Staff get their own two screens first; the ordering screens then belong to the customer they have open. */
+const COMPANY: NavGroup["items"] = [
+  { id: "home", label: "Home", icon: House },
+  { id: "office", label: "Customers", icon: Users },
+  { id: "warehouse", label: "Warehouse", icon: Warehouse },
+  { id: "purchasing", label: "Purchasing", icon: ShoppingCart },
+  { id: "payments", label: "Payments", icon: Receipt },
+];
+
+/** Staff get the company's screens first; the ordering screens then belong to the customer they have open. */
 const menuFor = (session: Session): NavGroup[] =>
   isStaff(session.user)
     ? [
-        { group: "Northfield", items: [{ id: "home", label: "Home", icon: House }, { id: "office", label: "Customers", icon: Users }] },
+        { group: "Northfield", items: COMPANY },
         { group: session.customer.name, items: ORDERING },
         SETTINGS,
       ]
@@ -100,8 +111,9 @@ export default function App() {
 
   async function switchTo(userId: string) {
     await fetch("/api/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ userId }) });
-    setView(null);
+    // The new person first, then their first screen: the old one would ask for data they may not see.
     await load();
+    setView(null);
   }
 
   // Starting over also discards replacement decisions from the previous draft.
@@ -145,6 +157,9 @@ export default function App() {
       {session && view === "orders" && <OrdersView session={session} />}
       {session && view === "account" && <AccountView session={session} onSwitch={switchTo} />}
       {session && view === "office" && staff && <CustomersView onOpen={openCustomer} />}
+      {session && view === "warehouse" && staff && <WarehouseView user={session.user} go={open} />}
+      {session && view === "purchasing" && staff && <PurchasingView user={session.user} />}
+      {session && view === "payments" && staff && <PaymentsView user={session.user} />}
       {session && view === "customer" && staff && customerId && <CustomerView customerId={customerId} user={session.user} onBack={() => open("office")} />}
     </Shell>
   );

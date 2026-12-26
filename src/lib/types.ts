@@ -38,6 +38,7 @@ export type Customer = {
   /** Street and district only. */
   address: string;
   creditLimit: number;
+  /** What they owe, in dollars. */
   openInvoices: number;
   /** Facts the customer never wants in a replacement, e.g. "latex". */
   blocked: string[];
@@ -46,7 +47,8 @@ export type Customer = {
 
 export type OrderLine = { sku: string; qty: number; casePrice: number };
 
-export type OrderStatus = "draft" | "waiting" | "sent" | "delivered" | "declined";
+/** "packed" is not stored with the order: it comes from the work log, see warehouse.ts. */
+export type OrderStatus = "draft" | "waiting" | "sent" | "packed" | "delivered" | "declined";
 
 export type Order = {
   id: string;
@@ -58,6 +60,8 @@ export type Order = {
   total: number;
   approvedBy?: string;
   note?: string;
+  /** Cases on the truck by SKU, once the warehouse has packed the order. */
+  packed?: Record<string, number>;
 };
 
 /** A buyer's answer to an offered replacement. Refusals feed the back office. */

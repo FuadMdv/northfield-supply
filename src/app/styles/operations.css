@@ -1,0 +1,62 @@
+/* Warehouse, purchasing and payments: three figures, a list, and a card for the thing picked in it. */
+
+.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.split { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 16px; }
+.wide { width: 100%; margin-top: 22px; }
+.done { display: flex; align-items: center; gap: 8px; color: var(--good); font-weight: 500; }
+.slip > .done { margin-top: 22px; }
+
+/* The right card: its buttons stay at the bottom. */
+.supplier { display: flex; flex-direction: column; }
+.supplier .rows { margin: 10px 0 20px; }
+.card-end { display: grid; gap: 10px; margin-top: auto; }
+.supplier-pick { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--ink-2); }
+.select { position: relative; }
+.select .icon { position: absolute; top: 10px; right: 11px; pointer-events: none; }
+.supplier-pick select { height: 38px; padding: 0 36px 0 12px; appearance: none; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); color: var(--ink); font-weight: 500; }
+
+/* ---------- Warehouse ---------- */
+
+.packing td { height: 54px; }
+.packing .num { width: 150px; }
+.notice { margin: 14px 0 6px; padding: 14px 16px; border-radius: 14px; background: #fdf0f0; }
+
+/* ---------- Purchasing ---------- */
+
+.stock td { height: 68px; }
+.stock-item { display: flex; align-items: center; gap: 12px; }
+.stock th:nth-child(2) { width: 34%; }
+.days, .debt { display: flex; align-items: center; gap: 14px; }
+.days b { width: 42px; }
+.days span { flex: 1; height: 10px; border-radius: 5px; background: #ededf1; }
+.days i { display: block; height: 100%; border-radius: 5px; background: var(--accent); }
+.days .low { background: #ec3643; }
+
+/* ---------- Payments ---------- */
+
+.debts td { height: 68px; }
+.debts th:nth-child(2) { width: 54%; }
+.debt b { width: 60px; }
+.debt span { display: flex; gap: 2px; width: calc((100% - 74px) * var(--size)); height: 12px; }
+.debt i { flex: 0 1 0; border-radius: 4px; background: #bfd8ff; }
+.debt .late { background: #ec3643; }
+.debt-key { display: flex; gap: 18px; margin-left: auto; }
+.debt-key li { display: flex; align-items: center; gap: 8px; }
+.debt-key li::before { content: ""; width: 12px; height: 12px; border-radius: 4px; background: #ec3643; }
+.debt-key li:last-child::before { background: #bfd8ff; }
+.empty { padding: 24px 0 8px; }
+
+@media (max-width: 1180px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 860px) {
+  .figures { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .packing .num { width: auto; }
+  .stock .item-icon { display: none; }
+  .stock td:first-child { padding-block: 10px; }
+  .stock th:nth-child(2) { width: auto; }
+  .days span { display: none; }
+  .debt { display: block; }
+  .debt span { width: calc(100% * var(--size)); margin-top: 6px; }
+}

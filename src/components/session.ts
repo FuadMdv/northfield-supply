@@ -4,7 +4,7 @@ import type { Customer, Decision, Order, OrderStatus, User } from "@/lib/types";
 
 // Shapes and words the screens share with the app shell.
 
-export type View = "home" | "overview" | "reorder" | "catalog" | "orders" | "account" | "office" | "customer";
+export type View = "home" | "overview" | "reorder" | "catalog" | "orders" | "account" | "office" | "customer" | "warehouse" | "purchasing" | "payments";
 export type Session = { user: User; customer: Customer; users: User[] };
 /** This week's draft at today's prices and stock, and whether this user may send it. */
 export type Preview = { rebuilt: Rebuilt; check: SendCheck };
@@ -17,12 +17,13 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
   draft: "Draft",
   waiting: "Waiting for approval",
   sent: "Sent to the warehouse",
+  packed: "On the truck",
   delivered: "Delivered",
   declined: "Declined",
 };
 
 /** The order is with the approver or the warehouse, so there is nothing left to do this week. */
-export const isPlaced = (order: Order | null): order is Order => order?.status === "waiting" || order?.status === "sent";
+export const isPlaced = (order: Order | null): order is Order => order?.status === "waiting" || order?.status === "sent" || order?.status === "packed";
 
 export const casesIn = (order: Order) => order.lines.reduce((sum, line) => sum + line.qty, 0);
 

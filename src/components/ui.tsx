@@ -40,13 +40,13 @@ export function Figure({ icon: FigureIcon, label, value, share, tone = "due", ac
   );
 }
 
-/** Minus, count, plus: change the cases of one item. */
-export function Stepper({ qty, name, onQty }: { qty: number; name: string; onQty: (qty: number) => void }) {
+/** Minus, count, plus: change the cases of one item. Suppliers sell full layers, so their step is larger. */
+export function Stepper({ qty, name, step = 1, onQty }: { qty: number; name: string; step?: number; onQty: (qty: number) => void }) {
   return (
     <span className="stepper" role="group" aria-label={`Cases of ${name}`}>
-      <button type="button" onClick={() => onQty(qty - 1)} aria-label="One case less"><Minus className="icon" /></button>
+      <button type="button" onClick={() => onQty(qty - step)} aria-label={`${step === 1 ? "One case" : `${step} cases`} less`}><Minus className="icon" /></button>
       <span>{qty}</span>
-      <button type="button" onClick={() => onQty(qty + 1)} aria-label="One case more"><Plus className="icon" /></button>
+      <button type="button" onClick={() => onQty(qty + step)} aria-label={`${step === 1 ? "One case" : `${step} cases`} more`}><Plus className="icon" /></button>
     </span>
   );
 }

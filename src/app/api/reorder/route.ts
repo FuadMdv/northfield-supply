@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { DraftBody, readBody } from "@/lib/api";
 import { demoErp } from "@/lib/erp";
 import { checkSend, draftFrom, rebuild } from "@/lib/reorder";
-import { currentUser, customerOf, lastOrder } from "@/lib/store";
+import { currentUser, customerOf, lastOrder, withBalance } from "@/lib/store";
 
 // The last order, as a draft to start from.
 export async function GET() {
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   const body = await readBody(req, DraftBody);
   if (body instanceof NextResponse) return body;
   const user = await currentUser();
-  const customer = customerOf(user);
+  const customer = await withBalance(customerOf(user));
   try {
     const rebuilt = rebuild(customer.id, body.draft, body.choices, demoErp);
     return NextResponse.json({ rebuilt, check: checkSend(rebuilt, user, customer) });

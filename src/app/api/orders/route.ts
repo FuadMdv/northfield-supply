@@ -4,13 +4,13 @@ import { DraftBody, forbidden, readBody } from "@/lib/api";
 import { bySku } from "@/lib/catalog";
 import { demoErp } from "@/lib/erp";
 import { checkSend, rebuild } from "@/lib/reorder";
-import { currentUser, customerOf, store } from "@/lib/store";
+import { currentUser, customerOf, ordersOfCustomer, store, withBalance } from "@/lib/store";
 import type { Decision } from "@/lib/types";
 import { SALES_AS_OF } from "@/lib/sales";
 
 export async function GET() {
   const customer = customerOf(await currentUser());
-  return NextResponse.json(await store().orders(customer.id));
+  return NextResponse.json(await ordersOfCustomer(customer.id));
 }
 
 const SendBody = DraftBody.extend({
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   const body = await readBody(req, SendBody);
   if (body instanceof NextResponse) return body;
   const user = await currentUser();
-  const customer = customerOf(user);
+  const customer = await withBalance(customerOf(user));
 
   let rebuilt;
   try {

@@ -5,6 +5,7 @@ import { PGlite, type Transaction } from "@electric-sql/pglite";
 import { memoryStore, type NewOrder } from "../src/lib/order-store";
 import { postgresStore, type Db, type Query } from "../src/lib/postgres-store";
 import { DECISIONS, ORDERS } from "../src/lib/seed";
+import type { WorkEntry } from "../src/lib/work";
 import { seedSql } from "../scripts/seed-sql";
 
 // The migration and the seed on a real Postgres (PGlite runs it in-process), checked two ways:
@@ -28,6 +29,7 @@ before(async () => {
   await pg.exec(read("../supabase/migrations/002_product_embeddings.sql"));
   await pg.exec(read("../supabase/migrations/003_margin_floor.sql"));
   await pg.exec(read("../supabase/migrations/004_public_demo.sql"));
+  await pg.exec(read("../supabase/migrations/005_work_log.sql"));
   await pg.exec(seedSql());
   await indexCatalog(db.query, demoEmbeddings);
   const ranked = await similarities("cover leftovers", db.query, demoEmbeddings);
@@ -152,6 +154,17 @@ test("Claude is called up to the daily limit in both stores, and a new day start
   }
 });
 
+test("each step of the work log is taken once in both stores, and only staff see it", async () => {
+  const packed: WorkEntry = { kind: "packed", subject: "NF-10561", by: "priya", on: "2026-12-18", cases: { "GL-NIT-M": 10 } };
+  const paid: WorkEntry = { kind: "paid", subject: "NF-10391", by: "helen", on: "2026-12-18" };
+  for (const s of [store, memoryStore()]) {
+    assert.deepEqual([await s.addWork(packed), await s.addWork({ ...packed, by: "helen" }), await s.addWork(paid)], [true, false, true]);
+    assert.deepEqual(await s.workLog(), [packed, paid]);
+  }
+  assert.equal((await asUser(UUID.priya, "select id from work_log")).length, 2);
+  assert.equal((await asUser(UUID.maya, "select id from work_log")).length, 0);
+});
+
 // Last, because it removes the orders the tests above work with.
 test("a reset brings both stores back to the first orders, answers, floor and order number", async () => {
   const order: NewOrder = { customerId: "bellwood", placedBy: "maya", placedOn: "2026-12-18", status: "waiting", total: 64, lines: [{ sku: "GL-NIT-M", qty: 2, casePrice: 32 }] };
@@ -161,6 +174,7 @@ test("a reset brings both stores back to the first orders, answers, floor and or
     await s.reset();
     assert.deepEqual(await s.orders("bellwood"), await memoryStore().orders("bellwood"));
     assert.equal((await s.decisions()).length, DECISIONS.length);
+    assert.deepEqual(await s.workLog(), []);
     assert.deepEqual(await s.marginFloor(), { floor: 0.15 });
     assert.equal((await s.addOrder(order, [])).id, "NF-10561");
   }

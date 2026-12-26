@@ -10,7 +10,7 @@ export function OrderLines({ order }: { order: Order }) {
       <tbody>
         {order.lines.map((l) => (
           <tr key={l.sku}>
-            <td>{product(l.sku).name}</td>
+            <td>{product(l.sku).name}{order.packed && order.packed[l.sku] !== l.qty && <small className="act">{order.packed[l.sku] ?? 0} came, you pay for those</small>}</td>
             <td><b>{l.qty}</b></td>
             <td className="num">{usd(l.casePrice)}</td>
             <td className="num"><b>{usd(l.qty * l.casePrice)}</b></td>

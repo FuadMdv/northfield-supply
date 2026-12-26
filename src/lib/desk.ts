@@ -2,6 +2,7 @@ import { addDays, days, type AccountHealth, type LapsedCustomer } from "./accoun
 import { product } from "./catalog";
 import type { ReorderForecast } from "./forecast";
 import { shortDate, usd } from "./format";
+import type { OpenInvoice } from "./receivables";
 import type { Offer } from "./substitutes";
 
 // The rep's morning: orders by week with the coming ones, who is behind each week, and a message
@@ -120,6 +121,20 @@ export function reorderMessage(customer: string, repName: string, entry: WeekEnt
     `Your usual order ${when}. This is what you normally take:`,
     lines.join("\n"),
     "Tell me what to change and I will get it ready.",
+    signature(repName),
+  ].join("\n\n");
+}
+
+/** Asks for the late invoices; when nothing is late, reminds of the next ones. */
+export function paymentReminder(customer: string, repName: string, invoices: OpenInvoice[]) {
+  const late = invoices.filter((i) => i.daysLate > 0);
+  const asked = late.length ? late : invoices;
+  const total = asked.reduce((sum, i) => sum + i.amount, 0);
+  return [
+    `Hi ${customer} team,`,
+    late.length ? `${usd(total)} is past its date:` : `A reminder of what is coming up, ${usd(total)} in all:`,
+    asked.map((i) => `- Delivery of ${shortDate(i.on)}: ${usd(i.amount)}, due ${shortDate(i.dueOn)}`).join("\n"),
+    late.length ? "Could you tell me when to expect it? If something was wrong with a delivery, let me know and I will fix it." : "If something was wrong with a delivery, let me know and I will fix it.",
     signature(repName),
   ].join("\n\n");
 }

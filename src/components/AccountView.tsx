@@ -9,8 +9,8 @@ import { PageHead, ShareBar } from "./ui";
 const WHAT_THEY_CAN_DO: Record<User["role"], (limit?: number) => string> = {
   buyer: (limit) => `Orders up to ${usd(limit ?? 0)}. Over that, the approver signs off.`,
   approver: () => "Approves orders over a buyer's limit. Can order too.",
-  rep: () => "Sees the account and its orders. Cannot place orders.",
-  owner: () => "Sees every account and sets the lowest margin. Cannot place orders.",
+  rep: () => "Packs the truck, sees stock and late invoices. Cannot place orders.",
+  owner: () => "Approves orders to suppliers, releases held orders, sets the lowest margin.",
 };
 
 

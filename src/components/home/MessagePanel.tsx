@@ -20,7 +20,7 @@ type MessagePanelProps = {
 };
 
 /** A message to read, change and copy. The portal does not send it. */
-function MessagePanel({ customer, note, message, items = [], stock, onClose, children }: MessagePanelProps) {
+export function MessagePanel({ customer, note, message, items = [], stock, onClose, children }: MessagePanelProps) {
   const [text, setText] = useState(message);
   const [copied, setCopied] = useState(false);
 

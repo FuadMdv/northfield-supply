@@ -8,10 +8,11 @@ import "./styles/order.css";
 import "./styles/catalog.css";
 import "./styles/customers.css";
 import "./styles/account.css";
+import "./styles/operations.css";
 
 export const metadata: Metadata = {
-  title: "Northfield Supply — Wholesale ordering",
-  description: "B2B ordering portal for a food-service wholesaler: reorder with today's prices and stock, replacements for discontinued items, approvals.",
+  title: "Northfield Supply — Wholesale orders, stock and payments",
+  description: "Software for a food-service wholesaler: customers reorder online, the warehouse packs the truck, stock is reordered in time and late invoices are seen.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

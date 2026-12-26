@@ -3,6 +3,7 @@ import { MARGIN_FLOOR } from "./accounts";
 import { FIRST_NEW_NUMBER, type MarginFloor, type OrderStore } from "./order-store";
 import { DECISIONS, ORDERS } from "./seed";
 import type { Decision, Order } from "./types";
+import type { WorkEntry } from "./work";
 
 // The order store on Postgres (Supabase in production). It takes any client that can run a query
 // and a transaction, so the tests run the same SQL on PGlite, an in-process Postgres.
@@ -139,8 +140,28 @@ export function postgresStore(db: Db): OrderStore {
       return taken.length > 0;
     },
 
+    async workLog() {
+      const rows = await db.query(`select kind, subject, person_id, to_char(done_on, 'YYYY-MM-DD') as done_on, cases::text as cases from work_log order by id`);
+      return rows.map((r): WorkEntry => ({
+        kind: r.kind as WorkEntry["kind"],
+        subject: r.subject as string,
+        by: r.person_id as string,
+        on: r.done_on as string,
+        ...(r.cases ? { cases: JSON.parse(r.cases as string) } : {}),
+      }));
+    },
+
+    async addWork({ kind, subject, by, on, cases }) {
+      const added = await db.query(
+        `insert into work_log (kind, subject, person_id, done_on, cases) values ($1, $2, $3, $4, $5::text::jsonb) on conflict (kind, subject) do nothing returning id`,
+        [kind, subject, by, on, cases ? JSON.stringify(cases) : null],
+      );
+      return added.length > 0;
+    },
+
     async reset() {
       await db.transaction(async (query) => {
+        await query(`delete from work_log`);
         await query(`delete from orders`); // the lines go with their orders
         await query(`delete from replacement_decisions`);
         for (const o of ORDERS) {

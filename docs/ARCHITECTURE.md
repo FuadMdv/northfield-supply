@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-  Browser["Browser: Overview, Friday order, Catalog, Deliveries, Account, Customers"] --> Routes["Next.js routes: JSON validation and demo identity"]
+  Browser["Browser: Overview, Friday order, Catalog, Deliveries, Account, Customers, Warehouse, Purchasing, Payments"] --> Routes["Next.js routes: JSON validation and demo identity"]
   Routes --> OrderRules["Order rules: rebuild price and stock, check role, credit and approval"]
   OrderRules --> ERP["Typed ERP adapter: demo prices and stock"]
   OrderRules --> Store["OrderStore: server-only writes and conditional approval"]
@@ -12,6 +12,10 @@ flowchart LR
   Routes --> Staff["Forecast, margins, lapsed customers: arithmetic on the sales ledger; costs for Northfield staff only"]
   Staff --> ERP
   Staff --> Store
+
+  Routes --> Work["Warehouse, purchasing and payments: worked out from orders and an append-only work log"]
+  Work --> ERP
+  Work --> Store
 
   Routes --> Search["Hybrid catalog retrieval"]
   Search --> Local["Deterministic local vectors"]

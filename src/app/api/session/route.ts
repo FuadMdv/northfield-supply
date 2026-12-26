@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { readBody } from "@/lib/api";
 import { USERS } from "@/lib/seed";
-import { currentUser, customerOf, USER_COOKIE } from "@/lib/store";
+import { currentUser, customerOf, USER_COOKIE, withBalance } from "@/lib/store";
 
 export async function GET() {
   const user = await currentUser();
-  return NextResponse.json({ user, customer: customerOf(user), users: USERS });
+  return NextResponse.json({ user, customer: await withBalance(customerOf(user)), users: USERS });
 }
 
 // Demo only: switch between the four people to see what each role may do.
