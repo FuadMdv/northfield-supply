@@ -154,14 +154,3 @@ test("the owner approves one order a day to a supplier, above its minimum", asyn
   assert.deepEqual(after.items.find((i: { sku: string }) => i.sku === "PT-ROLL").onTheWay, { cases: cases["PT-ROLL"], on: "2026-12-27" });
   assert.equal((await call("purchasing", "helen", { supplierId: "cressfield", cases })).status, 409, "ordered twice");
 });
-
-test("only the nightly job with the secret resets the demo", async () => {
-  const { GET }: { GET: Handler } = await import("../src/app/api/reset/route");
-  const reset = async (authorization?: string) => (await GET(new Request("http://test", { headers: authorization ? { authorization } : {} }))).status;
-  assert.equal(await reset("Bearer undefined"), 401);
-  process.env.CRON_SECRET = "test-secret";
-  assert.equal(await reset(), 401);
-  assert.equal(await reset("Bearer wrong"), 401);
-  assert.equal(await reset("Bearer test-secret"), 200);
-  delete process.env.CRON_SECRET;
-});

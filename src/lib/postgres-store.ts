@@ -159,22 +159,53 @@ export function postgresStore(db: Db): OrderStore {
       return added.length > 0;
     },
 
-    async reset() {
-      await db.transaction(async (query) => {
-        await query(`delete from work_log`);
-        await query(`delete from orders`); // the lines go with their orders
-        await query(`delete from replacement_decisions`);
-        for (const o of ORDERS) {
-          await query(
-            `insert into orders (id, customer_id, placed_by, placed_on, status, total, approved_by) values ($1, $2, $3, $4, $5, $6, $7)`,
-            [o.id, o.customerId, o.placedBy, o.placedOn, o.status, o.total, o.approvedBy ?? null],
-          );
-          await addLines(query, o.id, o.lines);
-        }
-        await addDecisions(query, DECISIONS);
-        await query(`select setval('order_number', $1::int, false)`, [FIRST_NEW_NUMBER]);
-        await query(`update margin_rule set floor = $1, set_by = null, set_at = now()`, [MARGIN_FLOOR]);
-      });
-    },
+    reset: () => db.transaction(putFirstOrdersBack),
   };
+}
+
+async function putFirstOrdersBack(query: Query) {
+  await query(`delete from work_log`);
+  await query(`delete from orders`); // the lines go with their orders
+  await query(`delete from replacement_decisions`);
+  for (const o of ORDERS) {
+    await query(
+      `insert into orders (id, customer_id, placed_by, placed_on, status, total, approved_by) values ($1, $2, $3, $4, $5, $6, $7)`,
+      [o.id, o.customerId, o.placedBy, o.placedOn, o.status, o.total, o.approvedBy ?? null],
+    );
+    await addLines(query, o.id, o.lines);
+  }
+  await addDecisions(query, DECISIONS);
+  await query(`select setval('order_number', $1::int, false)`, [FIRST_NEW_NUMBER]);
+  await query(`update margin_rule set floor = $1, set_by = null, set_at = now()`, [MARGIN_FLOOR]);
+}
+
+const RESET_HOUR_UTC = 8;
+const demoDay = () => new Date(Date.now() - RESET_HOUR_UTC * 3_600_000).toISOString().slice(0, 10);
+
+/** The store of the public demo: the first visit of a new day puts the first orders back. */
+export function dailyStore(db: Db, today = demoDay): OrderStore {
+  const store = postgresStore(db);
+  let openedOn = "";
+
+  async function startDay() {
+    const day = today();
+    if (openedOn === day) return;
+    await db.transaction(async (query) => {
+      // The update locks the row, so of several servers only one puts the orders back.
+      const started = await query(`update demo_day set day = $1::date where day < $1::date returning day`, [day]);
+      if (started.length > 0) await putFirstOrdersBack(query);
+    });
+    openedOn = day;
+  }
+
+  return new Proxy(store, {
+    get(target, name) {
+      const method = Reflect.get(target, name);
+      if (typeof method !== "function") return method;
+      return async (...values: unknown[]) => {
+        await startDay();
+        return method.apply(target, values);
+      };
+    },
+  });
 }

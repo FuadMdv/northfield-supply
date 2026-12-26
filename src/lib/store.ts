@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { visibleCustomers } from "./access";
 import { memoryStore, type OrderStore } from "./order-store";
-import { connect, postgresStore } from "./postgres-store";
+import { connect, dailyStore } from "./postgres-store";
 import { balances } from "./receivables";
 import { CUSTOMERS, USERS } from "./seed";
 import type { Customer, User } from "./types";
@@ -12,7 +12,7 @@ import { withDelivery } from "./warehouse";
 const g = globalThis as unknown as { __northfieldStore?: OrderStore; dbNorthfield?: ReturnType<typeof connect> };
 export const database = () => g.dbNorthfield ??= connect(process.env.DATABASE_URL!);
 export const store = (): OrderStore =>
-  (g.__northfieldStore ??= process.env.DATABASE_URL ? postgresStore(database()) : memoryStore());
+  (g.__northfieldStore ??= process.env.DATABASE_URL ? dailyStore(database()) : memoryStore());
 
 export const USER_COOKIE = "nf_user";
 

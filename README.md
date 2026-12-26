@@ -106,7 +106,7 @@ Open http://127.0.0.1:3203/. Leave all settings in `.env.example` empty for the 
 On Postgres:
 
 1. Create a Supabase project.
-2. Apply the five files in `supabase/migrations` in order. For a disposable demo database only, apply `supabase/seed.sql`.
+2. Apply the six files in `supabase/migrations` in order. For a disposable demo database only, apply `supabase/seed.sql`.
 3. Supply `DATABASE_URL` securely, then run `npm run index-catalog` using the same encoder as the server. The script reads shell variables, not Next.js’s `.env.local`. Repeat after catalog or encoder changes. The app falls back to local vectors if the index is unavailable.
 4. For a learned encoder, configure `EMBEDDINGS_URL` (OpenAI-compatible, 384 values), `EMBEDDINGS_MODEL` and optionally `EMBEDDINGS_KEY` on both the indexer and server. A configured external encoder receives catalog text during indexing and buyer queries at runtime.
 5. For local Next.js with Postgres, set `DATABASE_URL` in `.env.local` to the transaction pooler connection string.
@@ -116,9 +116,9 @@ On Postgres:
 The public demo runs on Vercel with its own seeded Supabase database. Nobody signs in: a visitor switches between the four made-up people.
 
 1. Create the database as described above. Orders must live there, because Vercel runs several servers and memory is not shared between them.
-2. In Vercel set `DATABASE_URL`, `CRON_SECRET` and, for live answers, `ANTHROPIC_API_KEY`.
+2. In Vercel set `DATABASE_URL` and, for live answers, `ANTHROPIC_API_KEY`.
 3. All visitors together get `AI_CALLS_PER_DAY` calls to Claude (100 by default, `src/lib/ai-limit.ts`). After that the screens show saved answers and local matches.
-4. Every night `vercel.json` calls `/api/reset`, which puts the first orders back. The demo always stays on December 18, 2026, the day its ledger ends.
+4. The first visit after 8:00 UTC puts the first orders back (`dailyStore` in `src/lib/postgres-store.ts`). The demo always stays on December 18, 2026, the day its ledger ends.
 
 **Do not connect real customer data to the demo identity switch.** Server rules check the selected demo role, but the switch is not authentication. Before a production rollout, replace it with Supabase Auth, map verified users through `people.auth_user_id`, and verify database access for each role. The local database tests do not establish that a deployed environment is configured correctly.
 

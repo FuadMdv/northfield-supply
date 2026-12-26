@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { before, test } from "node:test";
 import { PGlite, type Transaction } from "@electric-sql/pglite";
 import { memoryStore, type NewOrder } from "../src/lib/order-store";
-import { postgresStore, type Db, type Query } from "../src/lib/postgres-store";
+import { dailyStore, postgresStore, type Db, type Query } from "../src/lib/postgres-store";
 import { DECISIONS, ORDERS } from "../src/lib/seed";
 import type { WorkEntry } from "../src/lib/work";
 import { seedSql } from "../scripts/seed-sql";
@@ -30,6 +30,7 @@ before(async () => {
   await pg.exec(read("../supabase/migrations/003_margin_floor.sql"));
   await pg.exec(read("../supabase/migrations/004_public_demo.sql"));
   await pg.exec(read("../supabase/migrations/005_work_log.sql"));
+  await pg.exec(read("../supabase/migrations/006_demo_day.sql"));
   await pg.exec(seedSql());
   await indexCatalog(db.query, demoEmbeddings);
   const ranked = await similarities("cover leftovers", db.query, demoEmbeddings);
@@ -178,4 +179,21 @@ test("a reset brings both stores back to the first orders, answers, floor and or
     assert.deepEqual(await s.marginFloor(), { floor: 0.15 });
     assert.equal((await s.addOrder(order, [])).id, "NF-10561");
   }
+});
+
+test("the first visit of a new day starts the demo over, once", async () => {
+  let day = "2026-12-26";
+  const servers = [dailyStore(db, () => day), dailyStore(db, () => day)];
+  const orderCount = async () => (await servers[1].orders("bellwood")).length;
+  const paid: WorkEntry = { kind: "paid", subject: "NF-10560", by: "helen", on: "2026-12-18" };
+
+  await Promise.all(servers.map((server) => server.workLog()));
+  assert.equal(await orderCount(), ORDERS.length);
+  await servers[0].addWork(paid);
+  assert.deepEqual(await dailyStore(db, () => day).workLog(), [paid], "a server that wakes up later keeps the day's work");
+
+  day = "2026-12-27";
+  assert.deepEqual(await servers[1].workLog(), []);
+  await servers[1].addWork(paid);
+  assert.deepEqual(await servers[0].workLog(), [paid], "the second server does not start the day again");
 });
